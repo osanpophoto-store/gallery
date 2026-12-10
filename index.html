@@ -2472,10 +2472,9 @@ async function loadDirectEvent(eventId) {
 }
 // 販売の予定（確定分だけ）。until = その日を過ぎたら薄く表示する日付
 const SCHEDULE = [
-  { date: '10.30', until: '2026-10-30', text: 'うんどうかい　ご案内' },
-  { date: '10月末', until: '2026-10-31', text: 'おみせやさんごっこ（本番）', sub: 'フジフイルムのスクールフォトの案内チラシを園内配布物でお配りします' },
-  { date: '11.04', until: '2026-11-04', text: 'おいもほり・くりひろい ／ どうぶつえん　ご案内' },
-  { date: '11.30', until: '2026-11-30', text: '上の3つの販売終了' }
+  { date: '12.13', until: '2026-12-13', text: '園外保育（交通公園）　販売終了' },
+  { date: '12.16', until: '2026-12-23', text: '年末の再販（今年度の行事写真）', sub: '12月16日（水）19時〜12月23日（水）23:59。パスワードはルクミーでお知らせします' },
+  { date: '1月', until: '2027-01-31', text: 'クリスマス祝会 ／ キャンドルサービス　販売予定', sub: 'データはこのサイト、プリントと集合写真はフジフィルムで販売します' }
 ];
 function renderSchedule() {
   const box = document.getElementById('login-sched'), ul = document.getElementById('sched-list');
