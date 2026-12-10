@@ -21,12 +21,24 @@ html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.75;
   padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
-.notice{background:#fff6dc;border:2px solid #e2b93b;border-radius:16px;padding:14px 16px}
-.notice b{display:block;font-family:var(--display);font-size:17px;line-height:1.5;color:#7a5a00}
-.notice p{margin:4px 0 0;font-size:14.5px;line-height:1.7}
-.notice small{display:block;margin-top:6px;color:var(--sub);font-size:12.5px}
-#notices{display:flex;flex-direction:column;gap:10px}
-#notices:empty{display:none}
+.news{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.news:has(#notices:empty){display:none}
+.news h2{font-family:var(--display);font-size:17px;margin:0;display:flex;align-items:center;gap:8px}
+.news h2::before{content:"";width:8px;height:8px;border-radius:50%;background:#e2b93b}
+#notices{display:flex;flex-direction:column;gap:12px}
+.notice{background:#fff8e4;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.notice .nh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.notice .nt{font-family:var(--display);font-weight:700;font-size:18px;line-height:1.45;color:#6b4e00}
+.notice .chip{flex:none;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;line-height:1.7;white-space:nowrap}
+.chip.soon{background:var(--soon-soft);color:var(--soon)} .chip.on{background:var(--own-soft);color:var(--own)} .chip.hurry{background:var(--hurry-soft);color:var(--hurry)}
+.notice .when{background:var(--paper);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.6}
+.notice .when span{display:block;font-size:12px;color:var(--sub);font-weight:700}
+.notice .when b{font-variant-numeric:tabular-nums;white-space:pre-line}
+.notice dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14.5px;line-height:1.6}
+.notice dt{color:var(--sub);font-weight:700;white-space:nowrap}
+.notice dd{margin:0;min-width:0}
+.notice .after{font-size:13.5px;color:var(--sub);border-top:1px dashed #e7d7a6;padding-top:8px;margin:0}
+.notice small{color:var(--sub);font-size:12px}
 .pill.wait{background:#fff1cc;color:#8a6500}
 .top h1{font-family:var(--display);font-weight:700;font-size:27px;line-height:1.35;margin:2px 0 4px;text-wrap:balance}
 .top .brand{font-family:var(--display);font-weight:700;color:var(--own);font-size:15px;letter-spacing:.08em}
@@ -111,7 +123,10 @@ h2.sec{font-family:var(--display);font-size:19px;margin:6px 0 -8px}
     <div class="asof" id="asof"></div>
   </div>
 
-  <div id="notices"></div>
+  <section class="news">
+    <h2>お知らせ</h2>
+    <div id="notices"></div>
+  </section>
 
   <section class="rule">
     <h2>買い方は2つあります</h2>
@@ -175,8 +190,10 @@ var GALLERY = 'https://osanpophoto-store.github.io/gallery/?openExternalBrowser=
 var FUJI = 'https://fujifilm-fasp.jp/';
 // お知らせ（いちばん上に出す）。until の日を過ぎたら自動で消える
 var NOTICES = [
-  {date:'2026-12-10', until:'2026-12-23', title:'年末の再販（12月16日〜23日）', body:'今年度の行事写真を、12月16日（水）19時〜12月23日（水）23:59の1週間、もう一度販売します。価格はこれまでと同じです。パスワードはルクミーでお知らせします。'}
-];
+  {date:'2026-12-10', from:'2026-12-16', until:'2026-12-23', title:'年末の再販', when:'12月16日（水）19時から\n12月23日（水）23:59まで',
+   rows:[['内容','今年度の行事写真を、1週間だけもう一度販売します'],['価格','これまでと同じです'],['パスワード','ルクミーでお知らせする「再販用パスワード」で入れます（これまでの行事のパスワードでも入れます）']],
+   after:'クリスマス祝会・キャンドルサービスの写真は、1月に販売する予定です。'}
+]
 var EVENTS = [
   {name:'お買い物ごっこ', shot:'2026-10-06', own:{ended:true}, fuji:{flyer:'', from:'2026-10-30', until:'2026-11-30', plan:false, note:'当日のお給食の様子もあります'}},
   {name:'うんどうかい', shot:'2026-10-25', own:{from:'2026-10-30', until:'2026-11-30', pw:'10月30日'}, fuji:{flyer:'11月末ごろ', from:'2026-11-30', until:'2026-12-30', plan:false, note:'プリントと、青さんの集合写真（2Lサイズ）があります'}},
@@ -252,7 +269,17 @@ document.getElementById('list').innerHTML = show.map(function(e){
     var t = document.getElementById(b.getAttribute('data-go')); if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
   });
 })();
-document.getElementById('notices').innerHTML = NOTICES.filter(function(n){ return d(n.until) >= today; }).map(function(n){ var x = d(n.date); return '<div class="notice"><b>' + esc(n.title) + '</b><p>' + esc(n.body) + '</p><small>' + (x.getMonth()+1) + '月' + x.getDate() + '日のお知らせ</small></div>'; }).join('');
+document.getElementById('notices').innerHTML = NOTICES.filter(function(n){ return d(n.until) >= today; }).map(function(n){
+  var st = n.from ? state(n.from, n.until) : null, chip = '';
+  if (st) chip = '<span class="chip ' + st.k + '">' + (st.k === 'soon' ? 'もうすぐ' : st.left === 0 ? '今日まで' : st.k === 'hurry' ? 'あと' + st.left + '日' : '販売中') + '</span>';
+  var rows = (n.rows || []).map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
+  var x = d(n.date);
+  return '<div class="notice"><div class="nh"><span class="nt">' + esc(n.title) + '</span>' + chip + '</div>' +
+    (n.when ? '<div class="when"><span>期間</span><b>' + esc(n.when) + '</b></div>' : '') +
+    (rows ? '<dl>' + rows + '</dl>' : '') + (n.body ? '<p>' + esc(n.body) + '</p>' : '') +
+    (n.after ? '<p class="after">' + esc(n.after) + '</p>' : '') +
+    '<small>' + (x.getMonth()+1) + '月' + x.getDate() + '日のお知らせ</small></div>';
+}).join('');
 // LINEの「PRICE」から来たとき（#price）は、料金表をひらいてそこまで動かす
 function openPrice(){ if (location.hash !== '#price') return; var p = document.getElementById('price'); Array.prototype.forEach.call(p.querySelectorAll('details'), function(x){ x.open = true; }); p.scrollIntoView(); }
 window.addEventListener('hashchange', openPrice); openPrice();
