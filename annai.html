@@ -27,6 +27,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 .news h2::before{content:"";width:8px;height:8px;border-radius:50%;background:#e2b93b}
 #notices{display:flex;flex-direction:column;gap:12px}
 .notice{background:#fff8e4;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.notice.maint{background:var(--hurry-soft)}
+.notice.maint .nt{color:var(--hurry)}
+.notice.maint p{margin:0;font-size:15px;line-height:1.75}
+.notice.maint dl{grid-template-columns:1fr;gap:2px}
+.notice.maint dd+dt{margin-top:8px}
 .notice .nh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .notice .nt{font-family:var(--display);font-weight:700;font-size:18px;line-height:1.45;color:#6b4e00}
 .notice .chip{flex:none;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;line-height:1.7;white-space:nowrap}
@@ -189,6 +194,10 @@ h2.sec{font-family:var(--display);font-size:19px;margin:6px 0 -8px}
 var GALLERY = 'https://osanpophoto-store.github.io/gallery/?openExternalBrowser=1';
 var FUJI = 'https://fujifilm-fasp.jp/';
 // お知らせ（いちばん上に出す）。until の日を過ぎたら自動で消える
+// 緊急メンテナンスのお知らせ。再開したら null にする（index.html の MAINT も同じ）
+var MAINT = {date:'2026-12-17', title:'ただいま緊急メンテナンス中です',
+  lead:'おさんぽフォトのサイト（データ）は、写真の閲覧と購入を一時的に止めています。ご不便をおかけして申し訳ありません。再開しましたら、このページでお知らせします。',
+  rows:[['すでに購入された方','写真はメールでお届けしています。届いていないときは、公式LINEのトークでお知らせください'],['プリントを買いたい方','フジフィルムのサイトは、いつもどおりご利用いただけます']]};
 var NOTICES = [
   {date:'2026-12-10', from:'2026-12-16', until:'2026-12-23', title:'年末の再販', when:'12月16日（水）19時から\n12月23日（水）23:59まで',
    rows:[['内容','おさんぽフォトのサイト（データ）で販売した今年度の写真を、1週間だけもう一度販売します'],['対象の行事','給食／水遊び／夏祭り／おみせやさんごっこ準備／運動会練習／どうぶつえん／おいもほり・くりひろい／うんどうかい／園外保育（交通公園）'],['価格','これまでと同じです'],['パスワード','ルクミーでお知らせする「再販用パスワード」で入れます（これまでの行事のパスワードでも入れます）']],
@@ -269,9 +278,11 @@ document.getElementById('list').innerHTML = show.map(function(e){
     var t = document.getElementById(b.getAttribute('data-go')); if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
   });
 })();
-document.getElementById('notices').innerHTML = NOTICES.filter(function(n){ return d(n.until) >= today; }).map(function(n){
+document.getElementById('notices').innerHTML = (MAINT ? '<div class="notice maint"><div class="nh"><span class="nt">' + esc(MAINT.title) + '</span><span class="chip hurry">一時停止中</span></div><p>' + esc(MAINT.lead) + '</p><dl>' +
+  MAINT.rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl><small>12月17日のお知らせ</small></div>' : '') + NOTICES.filter(function(n){ return d(n.until) >= today; }).map(function(n){
   var st = n.from ? state(n.from, n.until) : null, chip = '';
   if (st) chip = '<span class="chip ' + st.k + '">' + (st.k === 'soon' ? 'もうすぐ' : st.left === 0 ? '今日まで' : st.k === 'hurry' ? 'あと' + st.left + '日' : '販売中') + '</span>';
+  if (MAINT && n.from) chip = '<span class="chip hurry">一時停止中</span>';
   var rows = (n.rows || []).map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
   var x = d(n.date);
   return '<div class="notice"><div class="nh"><span class="nt">' + esc(n.title) + '</span>' + chip + '</div>' +

@@ -2487,9 +2487,15 @@ function renderSchedule() {
   }).join('');
   box.style.display = '';
 }
+// 緊急メンテナンスのお知らせ。再開したら null にする（annai.html の MAINT も同じ）
+const MAINT = { title: 'ただいま緊急メンテナンス中です', text: '写真の閲覧と購入を一時的に止めています。ご不便をおかけして申し訳ありません。再開しましたら、このページでお知らせします。', sub: 'すでに購入された方の写真は、メールでお届けしています。届いていないときは、公式LINEのトークでお知らせください。' };
 function renderEventList() {
   renderSchedule();
   const el = document.getElementById('event-list');
+  if (!state.events.length && MAINT) {
+    el.innerHTML = '<div style="border:1px solid var(--danger);padding:18px 16px;text-align:left"><p style="margin:0 0 8px;font-weight:700;font-size:16px;color:var(--danger)">' + escHtml(MAINT.title) + '</p><p style="margin:0 0 8px;font-size:14px;line-height:1.8">' + escHtml(MAINT.text) + '</p><p style="margin:0;font-size:13px;line-height:1.8">' + escHtml(MAINT.sub) + '</p></div>';
+    return;
+  }
   if (!state.events.length) {
     el.innerHTML = '<p style="color:var(--bark);font-size:13px;text-align:center">現在公開中のイベントはありません</p>';
     return;
