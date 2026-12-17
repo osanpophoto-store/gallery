@@ -2488,7 +2488,7 @@ function renderSchedule() {
   box.style.display = '';
 }
 // 販売状況のお知らせ（行事一覧の上に出す）。不要になったら null にする（annai.html の MAINT も同じ）
-const MAINT = { title: '写真の販売を再開しました', text: '給食（ゆり・すみれ・あじさい）のみ、準備中です。ご不便をおかけして申し訳ありません。' };
+const MAINT = null;
 function renderEventList() {
   renderSchedule();
   const el = document.getElementById('event-list');
