@@ -194,10 +194,9 @@ h2.sec{font-family:var(--display);font-size:19px;margin:6px 0 -8px}
 var GALLERY = 'https://osanpophoto-store.github.io/gallery/?openExternalBrowser=1';
 var FUJI = 'https://fujifilm-fasp.jp/';
 // お知らせ（いちばん上に出す）。until の日を過ぎたら自動で消える
-// 緊急メンテナンスのお知らせ。再開したら null にする（index.html の MAINT も同じ）
-var MAINT = {date:'2026-12-17', title:'ただいま緊急メンテナンス中です',
-  lead:'おさんぽフォトのサイト（データ）は、写真の閲覧と購入を一時的に止めています。ご不便をおかけして申し訳ありません。再開しましたら、このページでお知らせします。',
-  rows:[['すでに購入された方','写真はメールでお届けしています。届いていないときは、公式LINEのトークでお知らせください'],['プリントを買いたい方','フジフィルムのサイトは、いつもどおりご利用いただけます']]};
+// 販売状況のお知らせ。stop:true で全体を「一時停止中」にする。不要になったら null にする（index.html の MAINT も同じ）
+var MAINT = {stop:false, title:'写真の販売を再開しました',
+  lead:'給食（ゆり・すみれ・あじさい）のみ、準備中です。ご不便をおかけして申し訳ありません。', rows:[]};
 var NOTICES = [
   {date:'2026-12-10', from:'2026-12-16', until:'2026-12-23', title:'年末の再販', when:'12月16日（水）19時から\n12月23日（水）23:59まで',
    rows:[['内容','おさんぽフォトのサイト（データ）で販売した今年度の写真を、1週間だけもう一度販売します'],['対象の行事','給食／水遊び／夏祭り／おみせやさんごっこ準備／運動会練習／どうぶつえん／おいもほり・くりひろい／うんどうかい／園外保育（交通公園）'],['価格','これまでと同じです'],['パスワード','ルクミーでお知らせする「再販用パスワード」で入れます（これまでの行事のパスワードでも入れます）']],
@@ -278,11 +277,11 @@ document.getElementById('list').innerHTML = show.map(function(e){
     var t = document.getElementById(b.getAttribute('data-go')); if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
   });
 })();
-document.getElementById('notices').innerHTML = (MAINT ? '<div class="notice maint"><div class="nh"><span class="nt">' + esc(MAINT.title) + '</span><span class="chip hurry">一時停止中</span></div><p>' + esc(MAINT.lead) + '</p><dl>' +
+document.getElementById('notices').innerHTML = (MAINT ? '<div class="notice maint"><div class="nh"><span class="nt">' + esc(MAINT.title) + '</span>' + (MAINT.stop ? '<span class="chip hurry">一時停止中</span>' : '') + '</div><p>' + esc(MAINT.lead) + '</p><dl>' +
   MAINT.rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl><small>12月17日のお知らせ</small></div>' : '') + NOTICES.filter(function(n){ return d(n.until) >= today; }).map(function(n){
   var st = n.from ? state(n.from, n.until) : null, chip = '';
   if (st) chip = '<span class="chip ' + st.k + '">' + (st.k === 'soon' ? 'もうすぐ' : st.left === 0 ? '今日まで' : st.k === 'hurry' ? 'あと' + st.left + '日' : '販売中') + '</span>';
-  if (MAINT && n.from) chip = '<span class="chip hurry">一時停止中</span>';
+  if (MAINT && MAINT.stop && n.from) chip = '<span class="chip hurry">一時停止中</span>';
   var rows = (n.rows || []).map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
   var x = d(n.date);
   return '<div class="notice"><div class="nh"><span class="nt">' + esc(n.title) + '</span>' + chip + '</div>' +
